@@ -1,6 +1,7 @@
 
 import pandas as pd
 
+from src.transform import transform_data
 from src.validate import validate_data
 
 
@@ -219,4 +220,47 @@ def test_validate_rejects_fractional_product_id():
     assert len(rejected_products) == 1
     assert "Product ID must be a whole number" in (
         rejected_products.iloc[0]["rejection_reason"]
+    )
+
+
+def test_validate_rejects_fractional_stock_quantity():
+    customers, products, orders = create_test_data()
+
+    products["stock_quantity"] = products["stock_quantity"].astype(float)
+    products.loc[0, "stock_quantity"] = 2.5
+
+    result = validate_data(customers, products, orders)
+
+    valid_products = result[2]
+    rejected_products = result[3]
+
+    assert len(valid_products) == 1
+    assert len(rejected_products) == 1
+    assert "Stock quantity must be a whole number" in (
+        rejected_products.iloc[0]["rejection_reason"]
+    )
+
+
+def test_validate_rejects_whitespace_only_customer_fields():
+    customers, products, orders = create_test_data()
+
+    customers.loc[0, "first_name"] = "   "
+
+    transformed_customers, transformed_products, transformed_orders = (
+        transform_data(customers, products, orders)
+    )
+
+    result = validate_data(
+        transformed_customers,
+        transformed_products,
+        transformed_orders
+    )
+
+    valid_customers = result[0]
+    rejected_customers = result[1]
+
+    assert len(valid_customers) == 1
+    assert len(rejected_customers) == 1
+    assert "Missing first name" in (
+        rejected_customers.iloc[0]["rejection_reason"]
     )

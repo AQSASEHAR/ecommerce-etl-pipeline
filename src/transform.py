@@ -1,4 +1,3 @@
-
 import logging
 
 import pandas as pd
@@ -57,6 +56,16 @@ def transform_data(customers_df, products_df, orders_df):
     customers["city"] = customers["city"].str.strip().str.title()
     customers["country"] = customers["country"].str.strip().str.title()
 
+    # Convert empty customer text values to missing values
+    for column in [
+        "first_name",
+        "last_name",
+        "email",
+        "city",
+        "country"
+    ]:
+        customers[column] = customers[column].replace("", pd.NA)
+
     customers["signup_date"] = pd.to_datetime(
         customers["signup_date"], errors="coerce"
     )
@@ -64,6 +73,10 @@ def transform_data(customers_df, products_df, orders_df):
     # Standardize product text
     products["product_name"] = products["product_name"].str.strip()
     products["category"] = products["category"].str.strip().str.title()
+
+    # Convert empty product text values to missing values
+    for column in ["product_name", "category"]:
+        products[column] = products[column].replace("", pd.NA)
 
     products["price"] = pd.to_numeric(
         products["price"], errors="coerce"
@@ -85,6 +98,9 @@ def transform_data(customers_df, products_df, orders_df):
     orders["order_status"] = (
         orders["order_status"].str.strip().str.title()
     )
+
+    # Convert empty order statuses to missing values
+    orders["order_status"] = orders["order_status"].replace("", pd.NA)
 
     logging.info("Data transformation completed successfully")
 

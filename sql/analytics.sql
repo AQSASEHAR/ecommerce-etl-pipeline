@@ -97,6 +97,18 @@ LEFT JOIN orders o
 WHERE o.order_id IS NULL
 ORDER BY c.customer_id;
 
+-- 8. Products that have never been ordered
+
+SELECT
+    p.product_id,
+    p.product_name,
+    p.category
+FROM products p
+LEFT JOIN orders o
+    ON p.product_id = o.product_id
+WHERE o.order_id IS NULL
+ORDER BY p.product_id;
+
 -- 9. Average order value for completed orders
 
 SELECT

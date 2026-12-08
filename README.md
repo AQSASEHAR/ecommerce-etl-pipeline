@@ -1,3 +1,4 @@
+
 # E-commerce ETL Pipeline
 
 ## Project Overview
@@ -111,6 +112,7 @@ The pipeline applies validation rules to identify:
 - Missing or invalid dates.
 - Negative prices and invalid quantities.
 - Fractional IDs and quantities where whole numbers are required.
+- Fractional stock quantities where whole numbers are required.
 - Unsupported order statuses.
 - Orders referencing unknown or invalid customers and products.
 
@@ -183,31 +185,32 @@ The 10 analytical queries cover:
 9. Average order value for completed orders.
 10. Revenue by order status.
 
-**Note:** Revenue calculations use the current product price multiplied by order quantity. They represent estimated revenue, not historical transaction prices.
+**Note:** Revenue calculations use the current product price multiplied by order quantity. They represent estimated revenue rather than historical transaction prices. Queries 1–4 and 9 include completed orders only, while Query 10 compares estimated order values across all order statuses, including pending and cancelled orders.
 
 ## Automated Testing
 
-Unit tests are implemented using pytest.
+Automated tests are implemented using pytest to verify data transformation and validation logic.
 
-The test suite currently includes 12 tests covering:
+The test suite currently includes 14 tests covering:
 
-- Customer and product text standardization.
-- Numeric data conversion.
-- Product name capitalization.
-- ID normalization.
+- Customer text standardization and whitespace handling.
+- Numeric data conversion and ID normalization.
+- Product name capitalization preservation.
 - Valid record acceptance.
 - Invalid email rejection.
-- Duplicate product detection.
+- Duplicate product detection (case-insensitive).
 - Negative and fractional quantity rejection.
 - Unsupported order status rejection.
 - Fractional customer and product ID rejection.
+- Fractional stock quantity rejection.
+- Integration between data transformation and validation.
 
-**Latest test result: 12 passed.**
+**Latest test result: 14 passed.**
 
 Run the tests using:
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ## Setup and Installation
@@ -294,7 +297,7 @@ python scripts/performance_test.py
 ### 10. Run unit tests
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ## Expected Output

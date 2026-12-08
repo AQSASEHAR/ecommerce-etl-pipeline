@@ -1,4 +1,3 @@
-
 import logging
 
 import pandas as pd
@@ -84,6 +83,11 @@ def validate_data(customers_df, products_df, orders_df):
         (products["price"] <= 0, "Price must be greater than zero"),
         (products["stock_quantity"].isna(), "Missing stock quantity"),
         (products["stock_quantity"] < 0, "Stock cannot be negative"),
+        (
+            products["stock_quantity"].notna()
+            & (products["stock_quantity"] % 1 != 0),
+            "Stock quantity must be a whole number"
+        ),
         (
             products["product_id"].duplicated(keep="first"),
             "Duplicate product ID"

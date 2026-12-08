@@ -114,3 +114,41 @@ def test_transform_preserves_product_name_capitalization():
     )
 
     assert transformed_products.loc[0, "product_name"] == "USB Cable"
+
+def test_transform_normalizes_customer_ids():
+    customers = pd.DataFrame({
+        "customer_id": ["1"],
+        "first_name": ["Ali"],
+        "last_name": ["Khan"],
+        "email": ["ali@example.com"],
+        "city": ["Lahore"],
+        "country": ["Pakistan"],
+        "signup_date": ["2025-01-10"]
+    })
+
+    products = pd.DataFrame({
+        "product_id": ["101"],
+        "product_name": ["Laptop"],
+        "category": ["Electronics"],
+        "price": ["1200.00"],
+        "stock_quantity": ["15"]
+    })
+
+    orders = pd.DataFrame({
+        "order_id": ["1001"],
+        "customer_id": ["1"],
+        "product_id": ["101"],
+        "quantity": ["2"],
+        "order_date": ["2025-10-01"],
+        "order_status": ["Completed"]
+    })
+
+    transformed_customers, _, transformed_orders = transform_data(
+        customers, products, orders
+    )
+
+    assert transformed_customers.loc[0, "customer_id"] == 1
+    assert transformed_orders.loc[0, "customer_id"] == 1
+    assert pd.api.types.is_integer_dtype(
+        transformed_customers["customer_id"]
+    )

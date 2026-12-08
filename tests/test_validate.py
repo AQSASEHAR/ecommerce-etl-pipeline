@@ -1,0 +1,86 @@
+
+import pandas as pd
+
+from src.validate import validate_data
+
+
+def create_test_data():
+    customers = pd.DataFrame({
+        "customer_id": [1, 2],
+        "first_name": ["Ali", "Sara"],
+        "last_name": ["Khan", "Ahmed"],
+        "email": ["ali@example.com", "sara@example.com"],
+        "city": ["Lahore", "Karachi"],
+        "country": ["Pakistan", "Pakistan"],
+        "signup_date": pd.to_datetime(["2025-01-10", "2025-02-15"])
+    })
+
+    products = pd.DataFrame({
+        "product_id": [101, 102],
+        "product_name": ["Laptop", "Mouse"],
+        "category": ["Electronics", "Electronics"],
+        "price": [1200.00, 25.50],
+        "stock_quantity": [15, 100]
+    })
+
+    orders = pd.DataFrame({
+        "order_id": [1001, 1002],
+        "customer_id": [1, 2],
+        "product_id": [101, 102],
+        "quantity": [1, 2],
+        "order_date": pd.to_datetime(["2025-10-01", "2025-10-02"]),
+        "order_status": ["Completed", "Pending"]
+    })
+
+    return customers, products, orders
+
+
+def test_validate_accepts_valid_records():
+    customers, products, orders = create_test_data()
+
+    result = validate_data(customers, products, orders)
+
+    valid_customers, rejected_customers = result[0], result[1]
+    valid_products, rejected_products = result[2], result[3]
+    valid_orders, rejected_orders = result[4], result[5]
+
+    assert len(valid_customers) == 2
+    assert len(rejected_customers) == 0
+    assert len(valid_products) == 2
+    assert len(rejected_products) == 0
+    assert len(valid_orders) == 2
+    assert len(rejected_orders) == 0
+
+
+def test_validate_rejects_negative_quantity():
+    customers, products, orders = create_test_data()
+
+    orders.loc[0, "quantity"] = -1
+
+    result = validate_data(customers, products, orders)
+
+    valid_orders = result[4]
+    rejected_orders = result[5]
+
+    assert len(valid_orders) == 1
+    assert len(rejected_orders) == 1
+    assert "Quantity must be greater than zero" in (
+        rejected_orders.iloc[0]["rejection_reason"]
+    )
+
+
+def test_validate_rejects_invalid_email():
+    customers, products, orders = create_test_data()
+
+    customers.loc[0, "email"] = "invalid-email"
+
+    result = validate_data(customers, products, orders)
+
+    valid_customers = result[0]
+    rejected_customers = result[1]
+
+    assert len(valid_customers) == 1
+    assert len(rejected_customers) == 1
+    assert "Invalid email" in (
+        rejected_customers.iloc[0]["rejection_reason"]
+    )

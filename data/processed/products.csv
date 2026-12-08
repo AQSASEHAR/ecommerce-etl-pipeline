@@ -5,4 +5,4 @@ product_id,product_name,category,price,stock_quantity
 204,Office Chair,Furniture,150.0,20
 205,Desk,Furniture,250.0,10
 206,Monitor,Electronics,300.0,25
-208,Usb Cable,Accessories,10.0,200
+208,USB Cable,Accessories,10.0,200

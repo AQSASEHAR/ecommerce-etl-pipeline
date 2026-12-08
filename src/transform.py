@@ -30,7 +30,7 @@ def transform_data(customers_df, products_df, orders_df):
     # Transform products
     # -------------------------
 
-    products["product_name"] = products["product_name"].str.strip().str.title()
+    products["product_name"] = products["product_name"].str.strip()
     products["category"] = products["category"].str.strip().str.title()
 
     products["price"] = pd.to_numeric(

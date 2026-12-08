@@ -80,3 +80,37 @@ def test_transform_converts_numeric_columns():
     assert pd.api.types.is_datetime64_any_dtype(
         transformed_orders["order_date"]
     )
+
+def test_transform_preserves_product_name_capitalization():
+    customers = pd.DataFrame({
+        "customer_id": [1],
+        "first_name": ["Ali"],
+        "last_name": ["Khan"],
+        "email": ["ali@example.com"],
+        "city": ["Lahore"],
+        "country": ["Pakistan"],
+        "signup_date": ["2025-01-10"]
+    })
+
+    products = pd.DataFrame({
+        "product_id": [1],
+        "product_name": [" USB Cable "],
+        "category": ["Accessories"],
+        "price": ["10.00"],
+        "stock_quantity": ["200"]
+    })
+
+    orders = pd.DataFrame({
+        "order_id": [1],
+        "customer_id": [1],
+        "product_id": [1],
+        "quantity": ["1"],
+        "order_date": ["2025-10-01"],
+        "order_status": ["Completed"]
+    })
+
+    _, transformed_products, _ = transform_data(
+        customers, products, orders
+    )
+
+    assert transformed_products.loc[0, "product_name"] == "USB Cable"

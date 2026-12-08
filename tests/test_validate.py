@@ -85,6 +85,7 @@ def test_validate_rejects_invalid_email():
         rejected_customers.iloc[0]["rejection_reason"]
     )
 
+
 def test_validate_detects_product_duplicates_case_insensitively():
     customers, products, orders = create_test_data()
 
@@ -109,6 +110,7 @@ def test_validate_detects_product_duplicates_case_insensitively():
         rejected_products.iloc[0]["rejection_reason"]
     )
 
+
 def test_validate_rejects_fractional_quantity():
     customers, products, orders = create_test_data()
 
@@ -126,6 +128,7 @@ def test_validate_rejects_fractional_quantity():
         rejected_orders.iloc[0]["rejection_reason"]
     )
 
+
 def test_validate_rejects_unsupported_order_status():
     customers, products, orders = create_test_data()
 
@@ -140,4 +143,80 @@ def test_validate_rejects_unsupported_order_status():
     assert len(rejected_orders) == 1
     assert "Invalid order status" in (
         rejected_orders.iloc[0]["rejection_reason"]
+    )
+
+
+def test_validate_rejects_fractional_customer_id():
+    customers = pd.DataFrame({
+        "customer_id": [101.5],
+        "first_name": ["Ali"],
+        "last_name": ["Khan"],
+        "email": ["ali@example.com"],
+        "city": ["Lahore"],
+        "country": ["Pakistan"],
+        "signup_date": [pd.Timestamp("2025-01-10")]
+    })
+
+    products = pd.DataFrame({
+        "product_id": [201],
+        "product_name": ["Laptop"],
+        "category": ["Electronics"],
+        "price": [1200.00],
+        "stock_quantity": [15]
+    })
+
+    orders = pd.DataFrame({
+        "order_id": [1001],
+        "customer_id": [101.5],
+        "product_id": [201],
+        "quantity": [1],
+        "order_date": [pd.Timestamp("2025-10-01")],
+        "order_status": ["Completed"]
+    })
+
+    result = validate_data(customers, products, orders)
+
+    rejected_customers = result[1]
+
+    assert len(rejected_customers) == 1
+    assert "Customer ID must be a whole number" in (
+        rejected_customers.iloc[0]["rejection_reason"]
+    )
+
+
+def test_validate_rejects_fractional_product_id():
+    customers = pd.DataFrame({
+        "customer_id": [101],
+        "first_name": ["Ali"],
+        "last_name": ["Khan"],
+        "email": ["ali@example.com"],
+        "city": ["Lahore"],
+        "country": ["Pakistan"],
+        "signup_date": [pd.Timestamp("2025-01-10")]
+    })
+
+    products = pd.DataFrame({
+        "product_id": [201.5],
+        "product_name": ["Laptop"],
+        "category": ["Electronics"],
+        "price": [1200.00],
+        "stock_quantity": [15]
+    })
+
+    orders = pd.DataFrame({
+        "order_id": [1001],
+        "customer_id": [101],
+        "product_id": [201.5],
+        "quantity": [1],
+        "order_date": [pd.Timestamp("2025-10-01")],
+        "order_status": ["Completed"]
+    })
+
+    result = validate_data(customers, products, orders)
+
+    rejected_products = result[3]
+
+    assert len(rejected_products) == 1
+    assert "Product ID must be a whole number" in (
+        rejected_products.iloc[0]["rejection_reason"]
     )

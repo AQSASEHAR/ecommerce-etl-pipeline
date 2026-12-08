@@ -27,12 +27,14 @@ def validate_data(customers_df, products_df, orders_df):
 
         return reasons
 
-    # -------------------------
     # 1. Validate customers
-    # -------------------------
-
     customer_checks = [
         (customers["customer_id"].isna(), "Missing customer ID"),
+        (
+            customers["customer_id"].notna()
+            & (customers["customer_id"] % 1 != 0),
+            "Customer ID must be a whole number"
+        ),
         (customers["first_name"].isna(), "Missing first name"),
         (customers["last_name"].isna(), "Missing last name"),
         (customers["email"].isna(), "Missing email"),
@@ -66,12 +68,14 @@ def validate_data(customers_df, products_df, orders_df):
         customer_reasons != ""
     ]
 
-    # -------------------------
     # 2. Validate products
-    # -------------------------
-
     product_checks = [
         (products["product_id"].isna(), "Missing product ID"),
+        (
+            products["product_id"].notna()
+            & (products["product_id"] % 1 != 0),
+            "Product ID must be a whole number"
+        ),
         (products["product_name"].isna(), "Missing product name"),
         (products["category"].isna(), "Missing category"),
         (products["price"].isna(), "Missing or invalid price"),
@@ -84,13 +88,13 @@ def validate_data(customers_df, products_df, orders_df):
         ),
         (
             products.assign(
-        _name_key=products["product_name"].str.strip().str.casefold(),
-        _category_key=products["category"].str.strip().str.casefold()
-    ).duplicated(
-        subset=["_name_key", "_category_key"],
-        keep="first"
-    ),
-    "Duplicate product name and category"
+                _name_key=products["product_name"].str.strip().str.casefold(),
+                _category_key=products["category"].str.strip().str.casefold()
+            ).duplicated(
+                subset=["_name_key", "_category_key"],
+                keep="first"
+            ),
+            "Duplicate product name and category"
         ),
     ]
 
@@ -105,23 +109,44 @@ def validate_data(customers_df, products_df, orders_df):
         product_reasons != ""
     ]
 
-    # -------------------------
     # 3. Validate orders
-    # -------------------------
-
     valid_customer_ids = valid_customers["customer_id"]
     valid_product_ids = valid_products["product_id"]
 
     order_checks = [
         (orders["order_id"].isna(), "Missing order ID"),
+        (
+            orders["order_id"].notna()
+            & (orders["order_id"] % 1 != 0),
+            "Order ID must be a whole number"
+        ),
         (orders["customer_id"].isna(), "Missing customer ID"),
+        (
+            orders["customer_id"].notna()
+            & (orders["customer_id"] % 1 != 0),
+            "Customer ID in orders must be a whole number"
+        ),
         (orders["product_id"].isna(), "Missing product ID"),
+        (
+            orders["product_id"].notna()
+            & (orders["product_id"] % 1 != 0),
+            "Product ID in orders must be a whole number"
+        ),
         (orders["quantity"].isna(), "Missing or invalid quantity"),
         (orders["quantity"] <= 0, "Quantity must be greater than zero"),
-        (orders["quantity"].notna() & (orders["quantity"] % 1 != 0), "Quantity must be a whole number"),
+        (
+            orders["quantity"].notna()
+            & (orders["quantity"] % 1 != 0),
+            "Quantity must be a whole number"
+        ),
         (orders["order_date"].isna(), "Invalid or missing order date"),
         (orders["order_status"].isna(), "Missing order status"),
-        ( ~orders["order_status"].isin(["Completed", "Pending", "Cancelled"]), "Invalid order status"),
+        (
+            ~orders["order_status"].isin(
+                ["Completed", "Pending", "Cancelled"]
+            ),
+            "Invalid order status"
+        ),
         (
             orders["order_id"].duplicated(keep="first"),
             "Duplicate order ID"

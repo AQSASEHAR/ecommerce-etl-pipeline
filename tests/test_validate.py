@@ -125,3 +125,19 @@ def test_validate_rejects_fractional_quantity():
     assert "Quantity must be a whole number" in (
         rejected_orders.iloc[0]["rejection_reason"]
     )
+
+def test_validate_rejects_unsupported_order_status():
+    customers, products, orders = create_test_data()
+
+    orders.loc[0, "order_status"] = "Shipped"
+
+    result = validate_data(customers, products, orders)
+
+    valid_orders = result[4]
+    rejected_orders = result[5]
+
+    assert len(valid_orders) == 1
+    assert len(rejected_orders) == 1
+    assert "Invalid order status" in (
+        rejected_orders.iloc[0]["rejection_reason"]
+    )

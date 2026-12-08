@@ -121,6 +121,7 @@ def validate_data(customers_df, products_df, orders_df):
         (orders["quantity"].notna() & (orders["quantity"] % 1 != 0), "Quantity must be a whole number"),
         (orders["order_date"].isna(), "Invalid or missing order date"),
         (orders["order_status"].isna(), "Missing order status"),
+        ( ~orders["order_status"].isin(["Completed", "Pending", "Cancelled"]), "Invalid order status"),
         (
             orders["order_id"].duplicated(keep="first"),
             "Duplicate order ID"

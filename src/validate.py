@@ -118,6 +118,7 @@ def validate_data(customers_df, products_df, orders_df):
         (orders["product_id"].isna(), "Missing product ID"),
         (orders["quantity"].isna(), "Missing or invalid quantity"),
         (orders["quantity"] <= 0, "Quantity must be greater than zero"),
+        (orders["quantity"].notna() & (orders["quantity"] % 1 != 0), "Quantity must be a whole number"),
         (orders["order_date"].isna(), "Invalid or missing order date"),
         (orders["order_status"].isna(), "Missing order status"),
         (

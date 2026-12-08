@@ -108,3 +108,20 @@ def test_validate_detects_product_duplicates_case_insensitively():
     assert "Duplicate product name and category" in (
         rejected_products.iloc[0]["rejection_reason"]
     )
+
+def test_validate_rejects_fractional_quantity():
+    customers, products, orders = create_test_data()
+
+    orders["quantity"] = orders["quantity"].astype(float)
+    orders.loc[0, "quantity"] = 1.5
+
+    result = validate_data(customers, products, orders)
+
+    valid_orders = result[4]
+    rejected_orders = result[5]
+
+    assert len(valid_orders) == 1
+    assert len(rejected_orders) == 1
+    assert "Quantity must be a whole number" in (
+        rejected_orders.iloc[0]["rejection_reason"]
+    )

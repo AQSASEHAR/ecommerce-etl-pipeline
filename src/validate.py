@@ -83,10 +83,14 @@ def validate_data(customers_df, products_df, orders_df):
             "Duplicate product ID"
         ),
         (
-            products.duplicated(
-                subset=["product_name", "category"], keep="first"
-            ),
-            "Duplicate product name and category"
+            products.assign(
+        _name_key=products["product_name"].str.strip().str.casefold(),
+        _category_key=products["category"].str.strip().str.casefold()
+    ).duplicated(
+        subset=["_name_key", "_category_key"],
+        keep="first"
+    ),
+    "Duplicate product name and category"
         ),
     ]
 

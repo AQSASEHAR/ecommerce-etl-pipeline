@@ -84,3 +84,27 @@ def test_validate_rejects_invalid_email():
     assert "Invalid email" in (
         rejected_customers.iloc[0]["rejection_reason"]
     )
+
+def test_validate_detects_product_duplicates_case_insensitively():
+    customers, products, orders = create_test_data()
+
+    duplicate_product = products.iloc[[0]].copy()
+    duplicate_product["product_id"] = 103
+    duplicate_product["product_name"] = "laptop"
+    duplicate_product["category"] = "electronics"
+
+    products = pd.concat(
+        [products, duplicate_product],
+        ignore_index=True
+    )
+
+    result = validate_data(customers, products, orders)
+
+    valid_products = result[2]
+    rejected_products = result[3]
+
+    assert len(valid_products) == 2
+    assert len(rejected_products) == 1
+    assert "Duplicate product name and category" in (
+        rejected_products.iloc[0]["rejection_reason"]
+    )

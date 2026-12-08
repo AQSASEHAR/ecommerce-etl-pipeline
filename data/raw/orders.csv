@@ -1,0 +1,14 @@
+order_id,customer_id,product_id,quantity,order_date,order_status
+1001,101,201,1,2025-10-01,Completed
+1002,102,202,2,2025-10-02,Completed
+1003,103,203,1,2025-10-03,Pending
+1004,104,204,1,2025-10-04,Completed
+1005,105,205,2,2025-10-05,Cancelled
+1006,106,206,1,2025-10-06,Completed
+1007,107,208,3,2025-10-07,Completed
+1008,108,209,1,2025-10-08,Pending
+1009,101,202,-2,2025-10-09,Completed
+1010,999,201,1,2025-10-10,Completed
+1011,102,203,1,invalid-date,Completed
+1012,103,999,1,2025-10-12,Completed
+1001,101,201,1,2025-10-01,Completed

@@ -1,0 +1,4 @@
+customer_id,first_name,last_name,email,city,country,signup_date,rejection_reason
+107,Omar,Raza,omar@example.com,,Pakistan,2025-07-22,Missing city
+109,Ali,Khan,ali@example.com,Lahore,Pakistan,2025-01-10,Duplicate email
+110,Bilal,Ahmed,invalid-email,Lahore,Pakistan,2025-09-14,Invalid email

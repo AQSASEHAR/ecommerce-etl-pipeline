@@ -1,0 +1,11 @@
+product_id,product_name,category,price,stock_quantity
+201,Laptop,Electronics,1200.00,15
+202,Wireless Mouse,Electronics,25.50,100
+203,Keyboard,Electronics,45.00,50
+204,Office Chair,Furniture,150.00,20
+205,Desk,Furniture,250.00,10
+206,Monitor,Electronics,300.00,25
+207,Headphones,Electronics,-50.00,30
+208,USB Cable,Accessories,10.00,200
+209,Webcam,Electronics,,12
+210,Office Chair,Furniture,150.00,20

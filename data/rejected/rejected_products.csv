@@ -1,0 +1,4 @@
+product_id,product_name,category,price,stock_quantity,rejection_reason
+207,Headphones,Electronics,-50.0,30,Price must be greater than zero
+209,Webcam,Electronics,,12,Missing or invalid price
+210,Office Chair,Furniture,150.0,20,Duplicate product name and category

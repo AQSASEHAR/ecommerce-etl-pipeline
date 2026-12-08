@@ -1,8 +1,0 @@
-customer_id,first_name,last_name,email,city,country,signup_date
-101,Ali,Khan,ali@example.com,Lahore,Pakistan,2025-01-10
-102,Sara,Ahmed,sara@example.com,Karachi,Pakistan,2025-02-15
-103,Usman,Malik,usman@example.com,Islamabad,Pakistan,2025-03-20
-104,Ayesha,Noor,ayesha@example.com,Lahore,Pakistan,2025-04-05
-105,Hamza,Shah,hamza@example.com,Karachi,Pakistan,2025-05-12
-106,Fatima,Ali,fatima@example.com,Multan,Pakistan,2025-06-18
-108,Zainab,Khan,zainab@example.com,Lahore,Pakistan,2025-08-30

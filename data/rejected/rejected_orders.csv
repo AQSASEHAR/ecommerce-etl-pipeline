@@ -1,8 +1,0 @@
-order_id,customer_id,product_id,quantity,order_date,order_status,rejection_reason
-1007,107,208,3,2025-10-07,Completed,Customer does not exist or failed validation
-1008,108,209,1,2025-10-08,Pending,Product does not exist or failed validation
-1009,101,202,-2,2025-10-09,Completed,Quantity must be greater than zero
-1010,999,201,1,2025-10-10,Completed,Customer does not exist or failed validation
-1011,102,203,1,,Completed,Invalid or missing order date
-1012,103,999,1,2025-10-12,Completed,Product does not exist or failed validation
-1001,101,201,1,2025-10-01,Completed,Duplicate order ID

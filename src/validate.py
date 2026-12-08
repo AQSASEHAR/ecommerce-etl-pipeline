@@ -1,4 +1,6 @@
 
+import logging
+
 import pandas as pd
 
 
@@ -170,7 +172,7 @@ def validate_data(customers_df, products_df, orders_df):
         order_reasons != ""
     ]
 
-    print("Data validation completed successfully!")
+    logging.info("Data validation completed successfully")
 
     return (
         valid_customers,

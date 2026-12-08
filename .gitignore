@@ -5,3 +5,10 @@
 __pycache__/
 *.py[cod]
 logs/
+
+# Generated and processed data
+data/generated/
+data/processed/
+data/processed_*/
+data/rejected/
+data/rejected_*/

@@ -1,3 +1,6 @@
+
+import logging
+
 import pandas as pd
 
 
@@ -83,6 +86,6 @@ def transform_data(customers_df, products_df, orders_df):
         orders["order_status"].str.strip().str.title()
     )
 
-    print("Data transformation completed successfully!")
+    logging.info("Data transformation completed successfully")
 
     return customers, products, orders

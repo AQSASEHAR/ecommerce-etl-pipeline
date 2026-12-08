@@ -1,8 +1,9 @@
 
+import logging
 import os
 
 from dotenv import load_dotenv
-from sqlalchemy import URL, create_engine
+from sqlalchemy import URL, create_engine, text
 
 
 def get_engine():
@@ -10,10 +11,26 @@ def get_engine():
     Create a connection to the PostgreSQL database.
     """
 
-    # Load database settings from the .env file
     load_dotenv()
 
-    # Build the database connection URL safely
+    required_variables = [
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_HOST",
+        "DB_NAME"
+    ]
+
+    missing_variables = [
+        variable
+        for variable in required_variables
+        if not os.getenv(variable)
+    ]
+
+    if missing_variables:
+        raise ValueError(
+            f"Missing database environment variables: {', '.join(missing_variables)}"
+        )
+
     connection_url = URL.create(
         drivername="postgresql+psycopg",
         username=os.getenv("DB_USER"),
@@ -23,46 +40,53 @@ def get_engine():
         database=os.getenv("DB_NAME")
     )
 
-    # Create the SQLAlchemy engine
-    engine = create_engine(connection_url)
-
-    return engine
+    return create_engine(connection_url)
 
 
 def load_data(customers_df, products_df, orders_df):
     """
-    Load valid DataFrames into PostgreSQL.
+    Load valid DataFrames into PostgreSQL safely.
     """
 
     engine = get_engine()
 
     try:
-        # Load customers first
-        customers_df.to_sql(
-            name="customers",
-            con=engine,
-            if_exists="replace",
-            index=False
-        )
+        with engine.begin() as connection:
 
-        # Load products
-        products_df.to_sql(
-            name="products",
-            con=engine,
-            if_exists="replace",
-            index=False
-        )
+            connection.execute(
+                text("TRUNCATE TABLE orders, customers, products")
+            )
 
-        # Load orders
-        orders_df.to_sql(
-            name="orders",
-            con=engine,
-            if_exists="replace",
-            index=False
-        )
+            logging.info("Previous database records cleared")
 
-        print("Data loading completed successfully!")
+            customers_df.to_sql(
+                name="customers",
+                con=connection,
+                if_exists="append",
+                index=False
+            )
+
+            logging.info("Loaded %s customer records", len(customers_df))
+
+            products_df.to_sql(
+                name="products",
+                con=connection,
+                if_exists="append",
+                index=False
+            )
+
+            logging.info("Loaded %s product records", len(products_df))
+
+            orders_df.to_sql(
+                name="orders",
+                con=connection,
+                if_exists="append",
+                index=False
+            )
+
+            logging.info("Loaded %s order records", len(orders_df))
+
+        logging.info("Data loading completed successfully")
 
     finally:
-        # Close database connections
         engine.dispose()

@@ -1,5 +1,6 @@
 
 import logging
+import sys
 from pathlib import Path
 
 from src.extract import extract_data
@@ -43,7 +44,7 @@ def save_data(df, folder, filename):
     logging.info("Saved %s records to %s", len(df), file_path)
 
 
-def main():
+def main(data_folder="raw"):
     """
     Run the complete e-commerce ETL pipeline.
     """
@@ -52,21 +53,31 @@ def main():
     setup_logging(project_root)
 
     logging.info("========== E-COMMERCE ETL PIPELINE STARTED ==========")
+    logging.info("Selected dataset: %s", data_folder)
 
     try:
         # STEP 1: Extract
-        customers, products, orders = extract_data()
+        logging.info("STEP 1: Data extraction started")
+
+        customers, products, orders = extract_data(data_folder)
+
         logging.info(
-            "Extracted customers=%s, products=%s, orders=%s",
+            "Extraction completed: customers=%s, products=%s, orders=%s",
             len(customers), len(products), len(orders)
         )
 
         # STEP 2: Transform
+        logging.info("STEP 2: Data transformation started")
+
         customers, products, orders = transform_data(
             customers, products, orders
         )
 
+        logging.info("Data transformation completed successfully")
+
         # STEP 3: Validate
+        logging.info("STEP 3: Data validation started")
+
         (
             valid_customers,
             rejected_customers,
@@ -76,15 +87,25 @@ def main():
             rejected_orders
         ) = validate_data(customers, products, orders)
 
+        logging.info("Data validation completed successfully")
+
         # STEP 4: Save processed data
-        processed_folder = project_root / "data" / "processed"
+        logging.info("STEP 4: Saving processed data")
+
+        processed_folder = (
+            project_root / "data" / f"processed_{data_folder}"
+        )
 
         save_data(valid_customers, processed_folder, "customers.csv")
         save_data(valid_products, processed_folder, "products.csv")
         save_data(valid_orders, processed_folder, "orders.csv")
 
         # STEP 5: Save rejected data
-        rejected_folder = project_root / "data" / "rejected"
+        logging.info("STEP 5: Saving rejected data")
+
+        rejected_folder = (
+            project_root / "data" / f"rejected_{data_folder}"
+        )
 
         save_data(
             rejected_customers, rejected_folder, "rejected_customers.csv"
@@ -97,11 +118,15 @@ def main():
         )
 
         # STEP 6: Load into PostgreSQL
+        logging.info("STEP 6: Loading data into PostgreSQL started")
+
         load_data(
             valid_customers,
             valid_products,
             valid_orders
         )
+
+        logging.info("PostgreSQL loading completed successfully")
 
         # STEP 7: Display summary
         logging.info("========== PIPELINE SUMMARY ==========")
@@ -129,4 +154,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+
+    selected_folder = (
+        sys.argv[1] if len(sys.argv) > 1 else "raw"
+    )
+
+    if selected_folder not in ["raw", "generated"]:
+        raise ValueError(
+            "Invalid dataset. Choose either 'raw' or 'generated'."
+        )
+
+    main(selected_folder)
